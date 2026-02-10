@@ -1,4 +1,20 @@
 // 01-ratings.js
+//constants
+  const RATINGS = {
+  BASE_RATE: 0.01,
+  AGE_RATE: 0.001,
+  SPECIES_FACTOR: {
+    "Tyrannosaurus_Rex": 0.81,
+    "Stegosaurus": 1.19,
+    "Velociraptor": 0.76,
+    "Brachiosaurus": 1.32,
+    "Iguanodon": 1.07
+  },
+  HEALTH_CHECK_PENALTY: 25000
+};
+
+  
+// 10% discount if health checks are up to date
 
 // add all rating tables, csv and calculation functions here
 

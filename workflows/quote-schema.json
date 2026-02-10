@@ -1,19 +1,35 @@
 [
   {
-    "key": "cover_option",
+    "key": "dinosaur_species",
     "type": "select",
-    "label": "Cover option *",
+    "label": "Dinosaur species *",
+    "outputPath": "dinosaur_species",
     "options": [
       {
-        "label": "Standard (R30 000)",
-        "value": "standard"
+        "label": "Tyrannosaurus Rex",
+        "value": "Tyrannosaurus_Rex"
       },
       {
-        "label": "Premium (R50 000)",
-        "value": "premium"
+        "label": "Stegosaurus",
+        "value": "Stegosaurus"
+      },
+      {
+        "label": "Velociraptor",
+        "value": "Velociraptor"
+      },
+      {
+        "label": "Diplodocus",
+        "value": "Diplodocus"
+      },
+      {
+        "label": "Iguanodon",
+        "value": "Iguanodon"
+      },
+      {
+        "label": "Brachiosaurus",
+        "value": "Brachiosaurus"
       }
     ],
-    "outputPath": "cover_option",
     "validators": [
       {
         "validation": {
@@ -23,20 +39,13 @@
     ]
   },
   {
-    "key": "species",
-    "type": "select",
-    "label": "Species *",
-    "options": [
-      {
-        "label": "Dog",
-        "value": "dog"
-      },
-      {
-        "label": "Cat",
-        "value": "cat"
-      }
-    ],
-    "outputPath": "species",
+    "key": "cover_amount",
+    "type": "currency",
+    "label": "Cover amount *",
+    "props": {
+      "prefix": "R"
+    },
+    "outputPath": "cover_amount",
     "validators": [
       {
         "validation": {
@@ -46,10 +55,10 @@
     ]
   },
   {
-    "key": "birth_year",
+    "key": "year_of_birth",
     "type": "number",
     "label": "Birth year *",
-    "outputPath": "birth_year",
+    "outputPath": "year_of_birth",
     "validators": [
       {
         "validation": {
@@ -59,31 +68,39 @@
     ]
   },
   {
-    "key": "high_risk_breed",
-    "type": "checkbox",
-    "label": "High risk breed *",
-    "outputPath": "high_risk_breed",
+    "key": "health_checks_up_to_date",
+    "type": "checkbox-button",
+    "label": "Are the Dinosaur health checks up to date? *",
+    "outputPath": "health_checks_up_to_date",
+    "options": [
+      {
+        "label": "Yes",
+        "value": true
+      },
+      {
+        "label": "No",
+        "value": false
+      }
+    ],
     "validators": [
       {
         "validation": {
           "type": "required"
         }
       }
-    ],
-    "defaultValue": false
+    ]
   },
   {
-    "key": "sterilised",
-    "type": "checkbox",
-    "label": "Sterilised *",
-    "outputPath": "sterilised",
+    "key": "policy_start_date",
+    "type": "date-picker",
+    "label": "Start date *",
+    "outputPath": "policy_start_date",
     "validators": [
       {
         "validation": {
           "type": "required"
         }
       }
-    ],
-    "defaultValue": false
+    ]
   }
 ]

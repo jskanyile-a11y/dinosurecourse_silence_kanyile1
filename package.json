@@ -1,0 +1,32 @@
+{
+  "devDependencies": {
+    "@types/node": "^25.2.1",
+    "chai": "^6.2.2",
+    "joi": "^18.0.2",
+    "mocha": "^11.7.5"
+  },
+  "dependencies": {
+    "join": "^3.0.0"
+  },
+  "name": "dinosurecourse_silence_kanyile",
+  "description": "This is the Dinosure [Root](https://root.co.za) product module starter template repository.",
+  "version": "1.0.0",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "mocha"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jskanyile-a11y/dinosurecourse_silence_kanyile1.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/jskanyile-a11y/dinosurecourse_silence_kanyile1/issues"
+  },
+  "homepage": "https://github.com/jskanyile-a11y/dinosurecourse_silence_kanyile1#readme"
+}
