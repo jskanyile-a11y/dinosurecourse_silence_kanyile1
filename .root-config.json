@@ -4,6 +4,7 @@
   "productModuleKey": "dinosurecourse_silence_kanyile",
   "organizationId": "97ccec12-7ad9-45f4-b6a2-7f4b8d5034fa",
   "host": "https://sandbox.momentum.rootprivatestack.com",
+  "stack": "root-node-20",
   "codeFileOrder": [
     "main.js",
     "00-helper-functions.js",
@@ -181,6 +182,12 @@
         "enabled": true,
         "amountInCents": 1000
       }
+    },
+    "policyNumberSchema": {
+      "length": 11,
+      "prefix": "DINO",
+      "suffix": "",
+      "characterSet": "1234567890"
     }
   },
   "alterationHooks": [],

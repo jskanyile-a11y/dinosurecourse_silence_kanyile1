@@ -48,8 +48,8 @@ describe('Policy issue flow', function () {
 
   // Policy issue hook
   describe('Policy issue hook', function () {
-    it('should create a policy with the correct parameters', function () {
-      const policy = getPolicy(applicationPackage, undefined, undefined);
+    it('should create a policy with the correct parameters', async function () {
+      const policy = await getPolicy(applicationPackage, undefined, undefined);
       expect(policy.package_name).to.equal('<CORRECT PACKAGE NAME>');
       expect(policy.monthly_premium).to.equal(1234);
       expect(policy.sum_assured).to.equal(12345678);

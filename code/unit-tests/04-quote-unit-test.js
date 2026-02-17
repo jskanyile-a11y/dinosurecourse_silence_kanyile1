@@ -13,7 +13,7 @@ describe('Quote Validation and Premium Calculation', function () {
     const validationResult = validateQuoteRequest(quoteData);
     expect(validationResult.error).to.equal(null);
 
-    const quotePackage = getQuote(quoteData);
+    const quotePackage = await getQuote(quoteData);
     expect(quotePackage).to.be.an('array');
     expect(quotePackage[0].suggested_premium).to.equal(1458+25000); 
     expect(quotePackage[0].module.dinosaur_species).to.equal("Tyrannosaurus_Rex");

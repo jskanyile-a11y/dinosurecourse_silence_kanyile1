@@ -16,6 +16,12 @@ const validateApplicationRequest = (data, policyholder, quote_package) => {
     Joi.object()
       .keys({
         // keys and validation
+        //A1: Validate that the dinosaur's name has less than 100 characters
+        dinosaur_name: Joi.string().max(100).required(),
+        //A2: Validate that the dinosaur's colour is one of the allowed options
+        dinosaur_colour: Joi.string().valid("Lilac", "Sea green", "Granite grey", "Midnight blue").required(),
+        //A3: Validate that the dinosaur's registration number is a number between 100 000 and 999 999
+        dinosaur_reg_number: Joi.number().integer().min(100000).max(999999).required(),
       })
       .required(),
     { abortEarly: false },
@@ -28,11 +34,11 @@ const validateApplicationRequest = (data, policyholder, quote_package) => {
  * @param {Record<string, any>} data The validated data, returned by `validateApplicationRequest` as `result.value`.
  * @param {PlatformPolicyholder} policyholder The policyholder that will be linked to the application
  * @param {PlatformQuotePackage} quote_package The quote package from which the application is created
- * @return {Application} The application that will be returned by the
+ * @return {Promise<Application>} The application that will be returned by the
  *     [Create an application](https://docs.rootplatform.com/reference/create-an-application) endpoint.
  * @see {@link https://docs.rootplatform.com/docs/application-hook Application hook}
  */
-const getApplication = (data, policyholder, quote_package) => {
+const getApplication = async (data, policyholder, quote_package) => {
   const application = new Application({
     // The top-level fields are standard across all product modules
     package_name: quote_package.package_name,

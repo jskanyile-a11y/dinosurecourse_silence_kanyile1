@@ -52,13 +52,13 @@ const validateQuoteRequest = (data) => {
 /**
  * Generates an array of quote packages from the quote request data.
  * @param {Record<string, any>} data The validated data returned by `validateQuoteRequest` as `result.value`.
- * @return {QuotePackage[]} The quote package(s) that will be returned by the
+ * @return {Promise<QuotePackage[]>} The quote package(s) that will be returned by the
  *     [Create a quote](https://docs.rootplatform.com/reference/getting-a-quote-2) endpoint.
  * @see {@link https://docs.rootplatform.com/docs/quote-hook Quote hook}
  */
 // getQuote.js
 
-const getQuote = (data) => {
+const getQuote = async (data) => {
 
   const premium = calculatePremium(data);
 
