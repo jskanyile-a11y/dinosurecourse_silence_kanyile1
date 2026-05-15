@@ -369,7 +369,12 @@
         "exitRedirect": ""
       },
       "displayOptionalSections": {
-        "alterationHooks": []
+        "alterationHooks": [
+          {
+            "key": "update_cover_amount",
+            "enabled": true
+          }
+        ]
       }
     },
     "policyView": {

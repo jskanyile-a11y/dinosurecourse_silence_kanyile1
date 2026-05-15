@@ -485,6 +485,40 @@ class AlterationPackageWithoutConstructor {
   input_data: { [k: string]: any };
 }
 
+class ApplicationAlterationPackageWithoutConstructor {
+  /**
+   * Must be an integer. The maximum insured value in cents.
+   */
+  sum_assured?: number;
+
+  /**
+   * Must be an integer. The total monthly premium, in cents, that will be displayed to the policyholder on the application alteration package.
+   */
+  monthly_premium: number;
+
+  /**
+   * A description of the change to the application.
+   */
+  change_description: string;
+
+  /**
+   * Must be a string. The billing frequency on the application.
+   */
+  billing_frequency?: 'yearly' | 'monthly' | 'once_off';
+
+  /**
+   * Custom, product-specific fields stored against the application alteration package.
+   * These fields can be referenced later by the `applyApplicationAlteration` function.
+   */
+  module: { [k: string]: any };
+
+  /**
+   * Should be set equal to the input parameters as received over the API (the `data` parameter of the `getApplicationAlteration` function),
+   * unchanged and without any additional fields.
+   */
+  input_data: { [k: string]: any };
+}
+
 class ReactivationOptionWithoutConstructor {
   /**
    * The name of the reactivation option as it will appear on the dashboard,
@@ -957,6 +991,80 @@ declare global {
     input_data?: { [k: string]: any };
 
     constructor(init: AlteredPolicy) {
+      Object.assign(this, init);
+    }
+  }
+
+  /**
+   * The application alteration package returned by the `getApplicationAlteration` function is saved to the platform
+   * and then returned over the create an application alteration package endpoint.
+   *
+   * The application alteration package serves as a preview, for review by the policyholder,
+   * of the changes to be applied to the application.
+   */
+  class ApplicationAlterationPackage extends ApplicationAlterationPackageWithoutConstructor {
+    constructor(init: ApplicationAlterationPackageWithoutConstructor) {
+      Object.assign(this, init);
+    }
+  }
+
+  interface PlatformApplicationAlterationPackage extends ApplicationAlterationPackageWithoutConstructor {
+    /** The unique identifier of the application alteration package. */
+    alteration_package_application_id: string;
+    /** The unique identifier of the organisation to which the application alteration package belongs. */
+    organization_id: string;
+    /** ISO date indicating when the application alteration package was created. */
+    created_at: string;
+    /** The user or API key that created the application alteration package. */
+    created_by: JSONRequestee;
+    /** Three-digit currency code (e.g. `USD`). */
+    currency: string;
+    status: 'pending';
+    /** The unique identifier of the application to which the alteration package belongs. */
+    application_id: string;
+    /** The key of the alteration hook used to create this alteration package. */
+    alteration_hook_key: string;
+  }
+
+  /**
+   * The parameters included on the altered application object
+   * will be applied as changes to the application by the Root platform.
+   *
+   * This object is not returned from the apply application alteration package endpoint.
+   * Instead, the application alteration package is returned with a status of `applied`.
+   */
+  class AlteredApplication {
+    /**
+     * The package name.
+     */
+    package_name: string;
+
+    /**
+     * Must be an integer. The maximum insured value in cents.
+     */
+    sum_assured?: number;
+
+    /**
+     * Must be an integer. The combined risk and platform fee in cents.
+     */
+    base_premium: number;
+
+    /**
+     * Must be an integer. The total monthly premium, in cents, that will be billed to the policyholder.
+     */
+    monthly_premium: number;
+
+    /**
+     * Custom, product-specific fields stored against the application.
+     */
+    module: { [key: string]: any };
+
+    /**
+     * Must be a string. The billing frequency on the application.
+     */
+    billing_frequency?: 'yearly' | 'monthly' | 'once_off';
+
+    constructor(init: AlteredApplication) {
       Object.assign(this, init);
     }
   }

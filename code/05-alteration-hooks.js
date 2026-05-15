@@ -19,12 +19,15 @@ const validateAlterationPackageRequest = ({
 }) => {
   let validationResult;
   switch (alteration_hook_key) {
-    case 'KEY':
+    case "update_cover_amount":
       validationResult = Joi.validate(
         data,
         Joi.object()
           .keys({
-            // keys and validation
+            cover_amount: Joi.number()
+            .min(1000000)
+            .max(10000000)
+            .required(),
           })
           .required(),
         { abortEarly: false },
@@ -50,15 +53,22 @@ const validateAlterationPackageRequest = ({
 const getAlteration = ({ alteration_hook_key, data, policy, policyholder }) => {
   let alterationPackage;
   switch (alteration_hook_key) {
-    case 'KEY':
+    case "update_cover_amount":
+      const new_data = {cover_amount: data.cover_amount,
+      year_of_birth: policy.module.year_of_birth,
+      dinosaur_species: policy.module.dinosaur_species,
+      health_checks_up_to_date: policy.module.health_checks_up_to_date,
+      policy_start_date: policy.module.policy_start_date}
+      const premium = calculatePremium(new_data)
       alterationPackage = new AlterationPackage({
         input_data: data,
         sum_assured: policy.sum_assured,
         monthly_premium: policy.monthly_premium,
-        change_description: 'DESCRIPTION OF ALTERATION',
+        change_description: 'Cover amount updated from R' + (policy.sum_assured/100).toLocaleString() + ' to R' + (data.cover_amount/100).toLocaleString(),
         module: {
           ...policy.module,
-          ...data,
+          cover_amount: data.cover_amount,
+          calculated_premium: premium,
         },
       });
       return alterationPackage;
@@ -87,12 +97,12 @@ const applyAlteration = ({
 }) => {
   let alteredPolicy;
   switch (alteration_hook_key) {
-    case 'KEY':
+    case "update_cover_amount":
       alteredPolicy = new AlteredPolicy({
         package_name: policy.package_name,
-        sum_assured: policy.sum_assured,
-        base_premium: policy.monthly_premium,
-        monthly_premium: policy.monthly_premium,
+        sum_assured: alteration_package.module.cover_amount,
+        base_premium:alteration_package.module.calculated_premium,
+        monthly_premium: alteration_package.module.calculated_premium,
         module: alteration_package.module,
         end_date: policy.end_date,
         start_date: policy.start_date,

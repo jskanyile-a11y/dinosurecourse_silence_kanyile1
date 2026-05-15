@@ -181,6 +181,9 @@
       "minimumPaymentAmount": {
         "enabled": true,
         "amountInCents": 1000
+      },
+      "disableBillingDayAdjustments": {
+        "enabled": false
       }
     },
     "policyNumberSchema": {
@@ -190,7 +193,12 @@
       "characterSet": "1234567890"
     }
   },
-  "alterationHooks": [],
+  "alterationHooks": [
+    {
+      "key": "update_cover_amount",
+      "name": "Update Cover Amount"
+    }
+  ],
   "applicationAlterationHooks": [],
   "scheduledFunctions": [],
   "fulfillmentTypes": [

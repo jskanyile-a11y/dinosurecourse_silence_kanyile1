@@ -1,0 +1,18 @@
+[
+  {
+    "key": "cover_amount",
+    "type": "currency",
+    "label": "Cover amount *",
+    "props": {
+      "prefix": "R"
+    },
+    "outputPath": "cover_amount",
+    "validators": [
+      {
+        "validation": {
+          "type": "required"
+        }
+      }
+    ]
+  }
+]

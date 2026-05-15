@@ -3,7 +3,7 @@ describe('Quote Validation and Premium Calculation', function () {
 
  it('valid data should pass validation and calculate premium: 20 year old Tyrannosaurus Rex', async function () {
     const quoteData = {
-      policy_start_date: "2026-03-01",
+      policy_start_date: "2026-06-07",
       cover_amount: 90000*100,
       year_of_birth: new Date().getFullYear() - 20,
       dinosaur_species: "Tyrannosaurus_Rex",
@@ -21,7 +21,7 @@ describe('Quote Validation and Premium Calculation', function () {
 
   it('valid data should pass validation and calculate premium: 36 year old Velociraptor', async function () {
     const quoteData = {
-      policy_start_date: "2026-03-01",
+      policy_start_date: "2026-06-07",
       cover_amount: 5000000,
       year_of_birth: new Date().getFullYear() - 36,
       dinosaur_species: "Velociraptor",
@@ -39,7 +39,7 @@ describe('Quote Validation and Premium Calculation', function () {
 
   it('valid data should pass validation and calculate premium: 16 year old Brachiosaurus', async function () {
     const quoteData = {
-      policy_start_date: "2026-03-01",
+      policy_start_date: "2026-06-07",
       cover_amount: 6500000,
       year_of_birth: new Date().getFullYear() - 16,
       dinosaur_species: "Brachiosaurus",
@@ -51,9 +51,7 @@ describe('Quote Validation and Premium Calculation', function () {
 
     const quotePackage = await getQuote(quoteData);
     expect(quotePackage).to.be.an('array');
-    expect(quotePackage[0].suggested_premium).to.equal(1373
-      
-    );
+    expect(quotePackage[0].suggested_premium).to.equal(1373);
     expect(quotePackage[0].module.dinosaur_species).to.equal("Brachiosaurus");
   });
 

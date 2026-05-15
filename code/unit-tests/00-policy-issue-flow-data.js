@@ -53,9 +53,13 @@ const validPayload = {
   };
 
 const ValidQuoteData = {
-  policy_start_date: "2026-03-01",
+  policy_start_date: "2026-06-07",
   cover_amount: 90000*100,
   year_of_birth: new Date().getFullYear() - 20,
   dinosaur_species: "Tyrannosaurus_Rex",
   health_checks_up_to_date: false
+  };
+
+  const ValidalterationData = {
+    cover_amount:50000*100
   };
