@@ -272,7 +272,8 @@
     },
     "supportType": "email",
     "enableSessionPersistence": false,
-    "mixpanelProjectToken": ""
+    "mixpanelProjectToken": "",
+    "mixPanelDataResidency": "us"
   },
   "management": {
     "beneficiaries": {
@@ -374,7 +375,8 @@
             "key": "update_cover_amount",
             "enabled": true
           }
-        ]
+        ],
+        "moveStartDate": true
       }
     },
     "policyView": {

@@ -22,7 +22,7 @@
     "dashboardIssuingEnabled": true,
     "activatePoliciesOnEvent": "policy_issued",
     "defaultStatus": "pending_initial_payment",
-    "canReactivatePolicies": false,
+    "canReactivatePolicies": true,
     "notTakenUp": {
       "enabled": false,
       "failedPaymentsBeforeNTU": 1
@@ -97,6 +97,11 @@
         "dateOfBirth": {
           "required": true
         }
+      },
+      "companyPolicyholderFields": {
+        "websiteUrl": {
+          "required": true
+        }
       }
     },
     "beneficiaries": {
@@ -116,7 +121,8 @@
       "checklistItems": [],
       "documentLabels": [],
       "enableClaimAssignments": false,
-      "enableLegacyClaimsSchema": true
+      "enableLegacyClaimsSchema": true,
+      "validateClaimOnCreate": false
     },
     "billing": {
       "allowStartDateChange": false,
@@ -135,7 +141,6 @@
         "debitOrders": {
           "enabled": true,
           "strategy": "best_effort",
-          "naedoPoliciesInArrears": false,
           "assumeSuccess": {
             "enabled": true,
             "daysAfterPaymentDate": 5
@@ -184,6 +189,11 @@
       },
       "disableBillingDayAdjustments": {
         "enabled": false
+      },
+      "retryReversedPayments": {
+        "enabled": false,
+        "numberOfRetries": 0,
+        "daysBetweenRetries": 0
       }
     },
     "policyNumberSchema": {
@@ -191,7 +201,8 @@
       "prefix": "DINO",
       "suffix": "",
       "characterSet": "1234567890"
-    }
+    },
+    "overrideApplicationCancellationReasons": false
   },
   "alterationHooks": [
     {
@@ -200,7 +211,25 @@
     }
   ],
   "applicationAlterationHooks": [],
-  "scheduledFunctions": [],
+  "scheduledFunctions": [    
+    {
+      "functionName": "applyAnnualIncrease",
+      "policyStatuses": [
+        "not_taken_up",
+        "cancelled",
+        "active",
+        "lapsed",
+        "expired",
+        "pending_initial_payment"
+      ],
+      "frequency": {
+        "type": "yearly",
+        "monthOfYear": "january",
+        "dayOfMonth": 1,
+        "timeOfDay": "00:00"
+      }
+    }
+  ],
   "fulfillmentTypes": [
     {
       "key": "extraction",

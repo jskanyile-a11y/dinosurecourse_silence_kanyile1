@@ -60,7 +60,7 @@ describe('validateAlterationPackageRequest', () => {
     it('should pass with valid data and calculate premium: 20-year-old Tyrannosaurus Rex with R90,000.00, cover changed to R75,000.00', async() => {
         //arrange
         const ValidQuoteData1 = {
-        policy_start_date: "2026-06-07",
+        policy_start_date: "2026-06-25",
         cover_amount: 90000*100,
         year_of_birth: new Date().getFullYear() - 20,
         dinosaur_species: "Tyrannosaurus_Rex",
@@ -108,7 +108,7 @@ describe('validateAlterationPackageRequest', () => {
     it('should pass with valid data and calculate premium: 36-year-old Velociraptor with R50,000.00 ,cover changed to R75,000.00', async() => {
         //arrange
         const ValidQuoteData2 = {
-            policy_start_date: "2026-06-07",
+            policy_start_date: "2026-06-25",
             cover_amount: 50000*100,
             year_of_birth: new Date().getFullYear() - 36,
             dinosaur_species: "Velociraptor",

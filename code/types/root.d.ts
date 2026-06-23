@@ -110,6 +110,7 @@ enum PolicyClientCancellationOptions {
   Retrenched = 'Retrenched',
   Unemployed = 'Unemployed',
   leavingTheCountry = 'Leaving the country',
+  CoolingOffPeriod = 'Cooling off period',
   Other = 'Other',
 }
 
@@ -166,6 +167,7 @@ enum PaymentCollectionType {
   DebitOrderSameDay = 'debit_order_same_day',
   DebitOrderTwoDay = 'debit_order_two_day',
   DebitOrderOneDay = 'debit_order_one_day',
+  /** @deprecated Naedo is no longer supported. Kept for backward compatibility with existing data. */
   DebitOrderNaedo = 'debit_order_naedo',
   DebitOrderDebiCheck = 'debit_order_debicheck',
   RealTimeClearing = 'real_time_clearing',
@@ -550,8 +552,6 @@ class ReactivationOptionWithoutConstructor {
 interface UpdatePolicyAction {
   name: 'update_policy';
   data: {
-    /** Custom application data stored on the policy. */
-    appData?: { [key: string]: any };
     /** The updated `monthly_premium` in cents. Must be an integer greater or equal to zero. */
     monthlyPremium?: number;
     /** The updated `base_premium` Must be an integer greater or equal to zero. */
@@ -562,29 +562,13 @@ interface UpdatePolicyAction {
     sumAssured?: number;
     /** The updated `billing_day`. Must be an integer between `1` and `31` inclusive. */
     billingDay?: number;
-    /** The updated `billing_month`. Must be an integer between `1` and `12` inclusive. */
-    billingMonth?: number;
     /** The name of the policy package. */
     packageName?: string;
-    /** The policy start date. */
-    startDate?: Moment;
-    /** The policy end date. Set to `null` to clear. */
-    endDate?: Moment | null;
-    /** The policy number. */
-    policyNumber?: string;
     /** This will replace the entire module object on the policy. */
     module?: {
       type: string;
       [key: string]: any;
     };
-    /** The end date for lapse and NTU prevention. Set to `null` to clear. */
-    lapseAndNTUPreventionEndDate?: Moment | null;
-    /** The start date for lapse and NTU prevention. */
-    lapseAndNTUPreventionStartDate?: Moment | null;
-    /** The reason for lapse and NTU prevention. */
-    lapseAndNTUPreventionReason?: string;
-    /** The reason for resuming lapse and NTU. */
-    lapseAndNTUResumeReason?: string;
   };
 }
 
@@ -637,6 +621,28 @@ interface TriggerCustomNotificationEventAction {
    * Required if `custom_event_type` is `claim`, forbidden otherwise.
    */
   claim_id?: string;
+}
+
+interface CancelPolicyAction {
+  name: 'cancel_policy';
+  /** The party requesting the cancellation. */
+  cancellation_requestor: 'insurer' | 'client';
+  /**
+   * The cancellation type.
+   * For `client`: 'Too expensive' | 'Alternate product' | 'Unhappy with service' | 'Unhappy with benefits' | 'Financial constraints' | 'Retrenched' | 'Unemployed' | 'Leaving the country' | 'Other'
+   * For `insurer`: 'Cooling off period' | 'Dishonest client' | 'Altered risk profile' | 'Policy claimed'
+   */
+  cancellation_type: string;
+  /** The reason for cancellation. */
+  reason?: string;
+  /** Whether to refund the policy. */
+  refund?: boolean;
+}
+
+interface ArchiveAlterationPackageAction {
+  name: 'archive_alteration_package';
+  /** The UUID of the alteration package to archive. */
+  alteration_package_id: string;
 }
 
 declare global {
@@ -744,8 +750,14 @@ declare global {
     billing_month?: number;
     /** The day of the month the policy will be billed. */
     billing_day?: number;
-    /** Whether the application is `pending` or `issued`. */
-    status: 'pending';
+    /** Whether the application is `pending`, `issued`, or `cancelled`. */
+    status: 'pending' | 'issued' | 'cancelled';
+    /** ISO date when the application was cancelled, if applicable. */
+    cancelled_at?: string | null;
+    /** Reason the application was cancelled. */
+    reason_cancelled?: string | null;
+    cancellation_requestor?: 'client' | 'insurer' | null;
+    cancellation_type?: string | null;
     /** Beneficiaries added to the application */
     beneficiaries?: Beneficiary[];
     /** @deprecated */
@@ -1076,7 +1088,9 @@ declare global {
     | ActivatePolicyAction
     | LapsePolicyAction
     | MarkPolicyNotTakenUpAction
-    | TriggerCustomNotificationEventAction;
+    | TriggerCustomNotificationEventAction
+    | CancelPolicyAction
+    | ArchiveAlterationPackageAction;
 
   interface PlatformPayment {
     /** The unique identifier of the payment. */
@@ -1128,6 +1142,7 @@ declare global {
     payment_batch_id?: string;
     /** The unique identifier of the payment that this payment is a reversal of. */
     reversal_of_payment_id?: string;
+    /** @deprecated Naedo is no longer supported. This field will always be undefined for new payments. */
     naedo_tracking_days?: string[];
     /** Free-form object field for storing custom data. Typically used for integrations. */
     app_data: Record<string, any> | null;
