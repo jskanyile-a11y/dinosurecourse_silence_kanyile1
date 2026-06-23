@@ -1,1 +1,1114 @@
-{}
+{
+  "info": {
+    "title": "Dinosure Course Product Module API",
+    "version": "1.0.0",
+    "description": "OpenAPI documentation generated from the uploaded Root Product Module code/workflow files. Product-specific validation rules are included only where they are explicitly present in the uploaded files. No contact details are included. Confidence: Medium. Limitations: .root-config.json and app.insurance/http/policyholders/utils.ts were not uploaded, so productModuleName and policyholder Joi validations could not be independently verified from those files."
+  },
+  "tags": [
+    {
+      "name": "Quote"
+    },
+    {
+      "name": "Policyholder"
+    },
+    {
+      "name": "Application"
+    },
+    {
+      "name": "Policy"
+    },
+    {
+      "name": "Claims"
+    },
+    {
+      "name": "Alterations"
+    }
+  ],
+  "paths": {
+    "/claims": {
+      "post": {
+        "tags": [
+          "Claims"
+        ],
+        "summary": "Create a claim",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericRootResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "description": "Creates a claim for a policy. Product-specific claim blocks are documented under PATCH /claims/{claim_id}/blocks from workflows/claims-blocks.json.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateClaimRequest"
+              },
+              "examples": {
+                "validClaim": {
+                  "value": {
+                    "policy_id": "8349345c-a6c5-4bf9-8ebb-6bbfc1628715"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/quotes": {
+      "post": {
+        "tags": [
+          "Quote"
+        ],
+        "summary": "Create a quote",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/QuotePackage"
+                  }
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "version",
+            "schema": {
+              "enum": [
+                "live",
+                "draft"
+              ],
+              "type": "string"
+            },
+            "required": false,
+            "description": "Product module version to use. Can be live or draft."
+          }
+        ],
+        "description": "Creates quote packages for Dinosure Basic Cover. Product-specific validations come from code/02-quote-hook.js and available fields from workflows/quote-schema.json. The quote hook returns a package with monthly billing frequency and module/input_data containing the validated input.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteRequest"
+              },
+              "examples": {
+                "validQuote": {
+                  "value": {
+                    "type": "dinosurecourse_silence_kanyile",
+                    "cover_amount": 5000000,
+                    "year_of_birth": 2000,
+                    "dinosaur_species": "Tyrannosaurus_Rex",
+                    "policy_start_date": "2026-07-01",
+                    "health_checks_up_to_date": true
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/policies": {
+      "post": {
+        "tags": [
+          "Policy"
+        ],
+        "summary": "Issue a policy",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Policy"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "idempotency_key",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": false,
+            "description": "Optional idempotency key."
+          }
+        ],
+        "description": "Issues a policy from an application. The policy hook sets package_name, a generated policy_number, sum_assured, base_premium, monthly_premium, start_date from application.module.policy_start_date, end_date null, and copies application.module.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IssuePolicyRequest"
+              },
+              "examples": {
+                "validPolicyIssue": {
+                  "value": {
+                    "billing_day": 15,
+                    "user_group_id": null,
+                    "application_id": "bf1ada91-eecb-4f47-9bfa-1258bb1e0055"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/applications": {
+      "post": {
+        "tags": [
+          "Application"
+        ],
+        "summary": "Create an application",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Application"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "description": "Creates an application from quote_package_id and policyholder_id. Product-specific validation comes from code/03-application-hook.js and fields from workflows/application-schema.json.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationCreateRequest"
+              },
+              "examples": {
+                "validApplication": {
+                  "value": {
+                    "billing_day": null,
+                    "dinosaur_name": "Rex",
+                    "dinosaur_colour": "Lilac",
+                    "policyholder_id": "00000000-0000-0000-0000-000000000009",
+                    "quote_package_id": "f4551b91-3e3e-4acc-915b-82e1b163cef8",
+                    "dinosaur_reg_number": 123456
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/policyholders": {
+      "post": {
+        "tags": [
+          "Policyholder"
+        ],
+        "summary": "Create a policyholder",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericRootResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "description": "Creates a Root policyholder. The prompt referenced app.insurance/http/policyholders/utils.ts for Joi validation, but that file was not uploaded; therefore only the prompt-provided structure and Root-level request shape are documented.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyholderCreateRequest"
+              },
+              "examples": {
+                "company": {
+                  "value": {
+                    "type": "company",
+                    "app_data": {},
+                    "company_name": "Example Company",
+                    "registration_number": "2026/000001/07"
+                  }
+                },
+                "individual": {
+                  "value": {
+                    "id": {
+                      "type": "id",
+                      "number": "8001015009087",
+                      "country": "ZA"
+                    },
+                    "type": "individual",
+                    "email": "jane.doe@example.com",
+                    "title": "ms",
+                    "gender": "female",
+                    "address": {
+                      "city": "Johannesburg",
+                      "line_1": "1 Example Street",
+                      "suburb": "Sandton",
+                      "country": "ZA",
+                      "area_code": "2196"
+                    },
+                    "app_data": {},
+                    "cellphone": {
+                      "number": "0821234567",
+                      "country": "ZA"
+                    },
+                    "last_name": "Doe",
+                    "first_name": "Jane",
+                    "date_of_birth": "19800101"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/claims/{claim_id}/blocks": {
+      "patch": {
+        "tags": [
+          "Claims"
+        ],
+        "summary": "Update multiple claim block states",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GenericRootResponse"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "claim_id",
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "description": "Claim identifier."
+          }
+        ],
+        "description": "Updates multiple claim block states. Available claim block keys come from workflows/claims-blocks.json.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ClaimBlockStateUpdate"
+                }
+              },
+              "examples": {
+                "claimDetails": {
+                  "value": [
+                    {
+                      "key": "claim_type",
+                      "block_state": {
+                        "value": "Accident",
+                        "option_key": "accident"
+                      }
+                    },
+                    {
+                      "key": "accident_event",
+                      "block_state": {
+                        "value": "Test Value"
+                      }
+                    },
+                    {
+                      "key": "date_of_first_clinical_signs",
+                      "block_state": {
+                        "value": "2026-07-01"
+                      }
+                    },
+                    {
+                      "key": "medical_diagnosis",
+                      "block_state": {
+                        "value": "Test Value"
+                      }
+                    },
+                    {
+                      "key": "condition_continuation",
+                      "block_state": {
+                        "value": "No",
+                        "option_key": "no"
+                      }
+                    },
+                    {
+                      "key": "hereditary_condition",
+                      "block_state": {
+                        "value": "No",
+                        "option_key": "no"
+                      }
+                    },
+                    {
+                      "key": "congenital_condition",
+                      "block_state": {
+                        "value": "No",
+                        "option_key": "no"
+                      }
+                    },
+                    {
+                      "key": "chronic_treatment",
+                      "block_state": {
+                        "value": "No",
+                        "option_key": "no"
+                      }
+                    }
+                  ]
+                },
+                "payoutAmount": {
+                  "value": [
+                    {
+                      "key": "payout_amount",
+                      "block_state": {
+                        "value": 100000
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/policies/{policy_id}/alteration-packages": {
+      "post": {
+        "tags": [
+          "Alterations"
+        ],
+        "summary": "Create an alteration package",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlterationPackage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "Policy identifier."
+          }
+        ],
+        "description": "Creates an alteration package. The only alteration hook found in uploaded code/workflow files is update_cover_amount.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAlterationPackageRequest"
+              },
+              "examples": {
+                "update_cover_amount": {
+                  "value": {
+                    "key": "update_cover_amount",
+                    "data": {
+                      "cover_amount": 6000000
+                    }
+                  },
+                  "summary": "Update cover amount"
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/policies/{policy_id}/alteration-packages/{alteration_package_id}/apply": {
+      "post": {
+        "tags": [
+          "Alterations"
+        ],
+        "summary": "Apply an alteration package",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlterationPackage"
+                }
+              }
+            },
+            "description": "Success"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Validation error"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          }
+        },
+        "parameters": [
+          {
+            "in": "path",
+            "name": "policy_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "Policy identifier."
+          },
+          {
+            "in": "path",
+            "name": "alteration_package_id",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "description": "Alteration package identifier."
+          }
+        ],
+        "description": "Applies an alteration package to a policy. For update_cover_amount, the alteration hook updates sum_assured to alteration_package.module.cover_amount and base/monthly premium to alteration_package.module.calculated_premium."
+      }
+    }
+  },
+  "openapi": "3.0.3",
+  "servers": [
+    {
+      "url": "https://api.rootplatform.com/v1/insurance",
+      "description": "Production"
+    },
+    {
+      "url": "https://sandbox.rootplatform.com/v1/insurance",
+      "description": "Sandbox"
+    }
+  ],
+  "security": [
+    {
+      "BasicAuth": []
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Policy": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "end_date": {
+            "nullable": true
+          },
+          "start_date": {
+            "type": "string"
+          },
+          "sum_assured": {
+            "type": "integer"
+          },
+          "base_premium": {
+            "type": "integer"
+          },
+          "package_name": {
+            "type": "string"
+          },
+          "policy_number": {
+            "type": "string"
+          },
+          "monthly_premium": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      },
+      "Application": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "input_data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "sum_assured": {
+            "type": "integer"
+          },
+          "base_premium": {
+            "type": "integer"
+          },
+          "package_name": {
+            "type": "string"
+          },
+          "monthly_premium": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuotePackage": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "input_data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "sum_assured": {
+            "type": "integer"
+          },
+          "base_premium": {
+            "type": "integer"
+          },
+          "package_name": {
+            "type": "string",
+            "example": "Dinosure Basic Cover"
+          },
+          "billing_frequency": {
+            "type": "string",
+            "example": "monthly"
+          },
+          "suggested_premium": {
+            "type": "integer"
+          }
+        },
+        "additionalProperties": true
+      },
+      "QuoteRequest": {
+        "type": "object",
+        "required": [
+          "type",
+          "policy_start_date",
+          "cover_amount",
+          "year_of_birth",
+          "dinosaur_species",
+          "health_checks_up_to_date"
+        ],
+        "properties": {
+          "type": {
+            "type": "string",
+            "example": "dinosurecourse_silence_kanyile",
+            "description": "Product module type. The uploaded .root-config.json was not provided; this value comes from the prompt curl example."
+          },
+          "cover_amount": {
+            "type": "integer",
+            "maximum": 10000000,
+            "minimum": 1000000,
+            "description": "Required. Amount in cents. Joi.number().min(1000000).max(10000000)."
+          },
+          "year_of_birth": {
+            "type": "integer",
+            "maximum": 2026,
+            "minimum": 1976,
+            "description": "Required. Joi.number().min(currentYear - 50).max(currentYear). Values shown use generation year 2026; the hook evaluates currentYear at runtime."
+          },
+          "dinosaur_species": {
+            "enum": [
+              "Tyrannosaurus_Rex",
+              "Stegosaurus",
+              "Velociraptor",
+              "Brachiosaurus",
+              "Diplodocus",
+              "Iguanodon"
+            ],
+            "type": "string"
+          },
+          "policy_start_date": {
+            "type": "string",
+            "format": "date",
+            "description": "Required. Joi.date().min(today).max(today + 60 days). The date window is evaluated at runtime by the quote hook."
+          },
+          "health_checks_up_to_date": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "additionalProperties": true
+      },
+      "AlterationPackage": {
+        "type": "object",
+        "properties": {
+          "module": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "input_data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "sum_assured": {
+            "type": "integer"
+          },
+          "monthly_premium": {
+            "type": "integer"
+          },
+          "change_description": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": true
+      },
+      "CreateClaimRequest": {
+        "type": "object",
+        "required": [
+          "policy_id"
+        ],
+        "properties": {
+          "policy_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "IssuePolicyRequest": {
+        "type": "object",
+        "required": [
+          "application_id"
+        ],
+        "properties": {
+          "billing_day": {
+            "type": "integer",
+            "maximum": 31,
+            "minimum": 1,
+            "nullable": true
+          },
+          "user_group_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "application_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
+      "GenericRootResponse": {
+        "type": "object",
+        "description": "Root API response. Exact Root response schema was referenced in external docs but was not present in uploaded code/workflow files.",
+        "additionalProperties": true
+      },
+      "ClaimBlockStateUpdate": {
+        "type": "object",
+        "required": [
+          "key",
+          "block_state"
+        ],
+        "properties": {
+          "key": {
+            "enum": [
+              "waiting_period_alert",
+              "claim_details_heading",
+              "claim_type",
+              "accident_event",
+              "date_of_first_clinical_signs",
+              "medical_diagnosis",
+              "condition_continuation",
+              "hereditary_condition",
+              "congenital_condition",
+              "chronic_treatment",
+              "date_of_treatment",
+              "practice_name",
+              "pet_admitted_at_practice",
+              "additional_notes",
+              "claim_payout_divider",
+              "payout_details",
+              "payout_amount",
+              "claim_payout_request",
+              "claim_details_divider"
+            ],
+            "type": "string"
+          },
+          "block_state": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "ApplicationCreateRequest": {
+        "type": "object",
+        "required": [
+          "quote_package_id",
+          "policyholder_id",
+          "dinosaur_name",
+          "dinosaur_colour",
+          "dinosaur_reg_number"
+        ],
+        "properties": {
+          "billing_day": {
+            "type": "integer",
+            "maximum": 31,
+            "minimum": 1,
+            "nullable": true
+          },
+          "dinosaur_name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "dinosaur_colour": {
+            "enum": [
+              "Lilac",
+              "Sea green",
+              "Granite grey",
+              "Midnight blue"
+            ],
+            "type": "string"
+          },
+          "policyholder_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "quote_package_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dinosaur_reg_number": {
+            "type": "integer",
+            "maximum": 999999,
+            "minimum": 100000
+          }
+        },
+        "additionalProperties": false
+      },
+      "PolicyholderCreateRequest": {
+        "type": "object",
+        "oneOf": [
+          {
+            "properties": {
+              "type": {
+                "enum": [
+                  "individual"
+                ]
+              }
+            }
+          },
+          {
+            "required": [
+              "type",
+              "company_name",
+              "registration_number"
+            ],
+            "properties": {
+              "type": {
+                "enum": [
+                  "company"
+                ]
+              }
+            }
+          }
+        ],
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "id": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "type": {
+            "enum": [
+              "individual",
+              "company"
+            ],
+            "type": "string"
+          },
+          "email": {
+            "type": "string",
+            "format": "email"
+          },
+          "title": {
+            "type": "string"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "address": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "app_data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "cellphone": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "last_name": {
+            "type": "string"
+          },
+          "first_name": {
+            "type": "string"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "example": "19800101"
+          },
+          "registration_number": {
+            "type": "string"
+          }
+        },
+        "description": "Root policyholder create request. The referenced createOrUpsertPolicyholderSchema in app.insurance/http/policyholders/utils.ts was not included in the uploaded files, so precise Joi validation cannot be confirmed here. Company policyholders require company_name and registration_number as stated in the prompt.",
+        "additionalProperties": true
+      },
+      "CreateAlterationPackageRequest": {
+        "type": "object",
+        "required": [
+          "key",
+          "data"
+        ],
+        "properties": {
+          "key": {
+            "enum": [
+              "update_cover_amount"
+            ],
+            "type": "string"
+          },
+          "data": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/UpdateCoverAmountAlterationData"
+              }
+            ]
+          },
+          "auto_apply": {
+            "type": "boolean"
+          },
+          "ignore_notifications": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "UpdateCoverAmountAlterationData": {
+        "type": "object",
+        "required": [
+          "cover_amount"
+        ],
+        "properties": {
+          "cover_amount": {
+            "type": "integer",
+            "maximum": 10000000,
+            "minimum": 1000000,
+            "description": "Required. Amount in cents. Joi.number().min(1000000).max(10000000)."
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "BasicAuth": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    }
+  },
+  "x-confidence": {
+    "level": "medium",
+    "reasons": [
+      "Quote, application, policy issue, alteration and claim block fields were found in uploaded code/workflow files.",
+      "The Root .root-config.json file and policyholder utils.ts file referenced in the prompt were not uploaded, so those parts are documented from the prompt examples and marked with limitations.",
+      "Root response wrappers are represented as flexible object schemas where the exact Root response schema was not present in the uploaded files."
+    ]
+  }
+}

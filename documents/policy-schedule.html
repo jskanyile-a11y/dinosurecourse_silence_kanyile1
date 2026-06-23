@@ -1,206 +1,227 @@
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <style type="text/css">
-      body {
-        font-family: Arial;
-        font-size: 10px;
-      }
+<head>
+<meta charset="utf-8" />
 
-      .page {
-        width: 13cm;
-        min-height: 19.8cm;
-        page-break-after: always;
-        position: relative;
-      }
+<style>
+body {
+    font-family: Arial, sans-serif;
+    font-size: 10px;
+    color: #2d3748;
+    margin: 0;
+    padding: 0;
+}
 
-      .page.no-break {
-        page-break-after: auto;
-      }
+.page {
+    width: 13cm;
+    min-height: 19.8cm;
+    position: relative;
+    padding: 20px;
+    box-sizing: border-box;
+}
 
-      .header {
-        position: relative;
-        width: 100%;
-      }
+.header {
+    border-bottom: 3px solid #38b26c;
+    padding-bottom: 12px;
+    margin-bottom: 20px;
+}
 
-      .header img {
-        width: 60%;
-        padding-right: 32px;
-      }
+.logo-box {
+    display: inline-block;
+    background: #1f4b99;
+    color: white;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
 
-      .header div {
-        position: absolute;
-        right: 0;
-        top: 43%;
-        width: 33%;
-        font-size: 16px;
-        color: #406db0;
-        font-weight: bold;
-      }
+.logo-icon {
+    display: inline-block;
+    width: 24px;
+    height: 24px;
+    line-height: 24px;
+    text-align: center;
+    border-radius: 50%;
+    background: #38b26c;
+    color: #1f4b99;
+    font-weight: bold;
+    margin-right: 6px;
+}
 
-      .one-three-split {
-        line-height: 16px;
-        padding: 8px;
-        display: inline-block;
-        width: 100%;
-        background-color: #f4f4f4;
-        margin-bottom: 2px;
-      }
+.header-title {
+    float: right;
+    margin-top: 12px;
+    font-size: 16px;
+    font-weight: bold;
+    color: #1f4b99;
+}
 
-      .one-three-split > :nth-child(1) {
-        display: inline-block;
-        width: 25%;
-        vertical-align: top;
-        font-weight: bold;
-      }
+.intro {
+    margin-bottom: 15px;
+    line-height: 1.5;
+}
 
-      .one-three-split > :nth-child(2) {
-        display: inline-block;
-        margin-left: 5%;
-        width: 60%;
-      }
+.section-title {
+    color: #38b26c;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 18px;
+    margin-bottom: 8px;
+}
 
-      .padded {
-        padding: 20px 20px 20px 0;
-      }
+.detail-row {
+    background: #f7f9fb;
+    padding: 8px;
+    margin-bottom: 2px;
+    overflow: hidden;
+}
 
-      .stamp {
-        font-weight: bolder;
-        color: #a19d9a;
-        position: absolute;
-        left: 10%;
-        top: 25%;
-        z-index: 2;
-        text-align: center;
-        transform: rotate(45deg);
-        -webkit-transform: rotate(45deg);
-        -moz-transform: rotate(45deg);
-        -ms-transform: rotate(45deg);
-        -o-transform: rotate(45deg);
-      }
+.detail-label {
+    float: left;
+    width: 35%;
+    font-weight: bold;
+}
 
-      .stamp h1 {
-        font-size: 6rem;
-      }
+.detail-value {
+    float: left;
+    width: 60%;
+}
 
-      .stamp h2 {
-        font-size: 2.5rem;
-      }
+.claim-box {
+    background: #eef8f2;
+    border-left: 4px solid #38b26c;
+    padding: 10px;
+    margin-top: 10px;
+}
 
-      .footer > .footer-text {
-        position: absolute;
-        width: 60%;
-        bottom: 10;
-        text-align: left;
-        font-size: 7px;
-        color: #a19d9a;
-      }
+.footer {
+    margin-top: 20px;
+    padding-top: 10px;
+    border-top: 1px solid #d9d9d9;
+    font-size: 8px;
+    color: #6b7280;
+    line-height: 1.4;
+}
+</style>
+</head>
 
-      strong {
-        color: #3fc881;
-      }
+<body>
 
-      .petinsurance-logo {
-        content: url('https://storage.googleapis.com/root-production-public-client-images/root/pet_header_2.png');
-      }
+<div class="page">
 
-      .petinsurance-footer {
-        position: absolute;
-        content: url('https://storage.googleapis.com/root-production-public-client-images/root/pet_footer_7.png');
-        width: 50%;
-        right: 0;
-        bottom: 0;
-      }
-    </style>
-  </head>
-
-  <body>
-    <!-- Page 1 starts -->
-    <div class="page 1 no-break">
-      {{#sandbox}}
-      <!-- Elements within this helper will only be included for policies issued on platform in sandbox mode -->
-      <div class="stamp">
-        <h1>- VOID -</h1>
-        <h2>for demo purposes only</h2>
-      </div>
-      {{/sandbox}}
-      <!-- Header -->
-      <div class="header">
-        <img class="petinsurance-logo" />
-        <div>POLICY SCHEDULE</div>
-      </div>
-      <!-- Main document body -->
-      <div class="padded" style="margin-bottom: 0; padding-bottom: 0">
-        <p>
-          Dogs have been man's best friend for over 14,000 years. Cats for
-          nearly 9,000. Your beloved furry friend is now covered!
-        </p>
-        <br />
-        <!-- Pet details -->
-        <p><strong>PET DETAILS</strong></p>
-        <div class="one-three-split">
-          <div>Policy Number</div>
-          <div>{{ policy.policy_number }}</div>
+    <div class="header">
+        <div class="logo-box">
+            <span class="logo-icon">D</span>
+            DINOSURE
         </div>
-        <div class="one-three-split">
-          <div>Pet's Name</div>
-          <div>{{ toStartCase policy.module.pet_name }}</div>
+
+        <div class="header-title">
+            POLICY SCHEDULE
         </div>
-        <div class="one-three-split">
-          <div>Pet's Gender</div>
-          <div>{{ toStartCase policy.module.pet_gender }}</div>
-        </div>
-        <div class="one-three-split">
-          <div>Pet's Birth Year</div>
-          <div>{{ policy.module.birth_year }}</div>
-        </div>
-        <div class="one-three-split">
-          <div>Pet's Breed</div>
-          <div>{{ toStartCase policy.module.pet_breed }}</div>
-        </div>
-        <br /><br />
-        <!-- Cover details -->
-        <p><strong>COVER DETAILS</strong></p>
-        <div class="one-three-split">
-          <div>Start Date</div>
-          <div>{{ dateFormat policy.start_date }}</div>
-        </div>
-        <div class="one-three-split">
-          <div>Total Sum Assured</div>
-          <div>{{ zarString policy.sum_assured }}</div>
-        </div>
-        <div class="one-three-split">
-          <div>Monthly Premium</div>
-          <div>{{ zarString policy.monthly_premium }}</div>
-        </div>
-        <div class="one-three-split">
-          <div>Payment Frequency</div>
-          <div>
-            Monthly on the {{ ordinalString policy.billing_day }} day of the
-            month
-          </div>
-        </div>
-        <br /><br />
-        <!-- Claims process -->
-        <p><strong>CLAIMS PROCESS</strong></p>
-        <p>
-          Please make sure that you submit your claim within 90 days from the
-          date of the occurrence of any event that could result in a claim
-          against this policy. You can lodge a claim on our website or by
-          calling us on 001-337-1337.
-        </p>
-      </div>
-      <!-- Footer -->
-      <div class="footer">
-        <div class="petinsurance-footer"></div>
-        <div class="footer-text">
-          Pet Insurance is a demo application by Root. The app source code is
-          open- sourced and MIT licensed. Pet Insurance is an unauthorised
-          financial services provider. FSP number 13371337. Just Nuisance House,
-          Simons Town, Western Cape, 7975.
-        </div>
-      </div>
     </div>
-    <!-- Page 1 ends -->
-  </body>
+
+    <div class="intro">
+        Thank you for choosing Dinosure. This policy schedule confirms the
+        cover details, premium information and dinosaur details applicable
+        to your policy.
+    </div>
+
+    <div class="section-title">
+        POLICY DETAILS
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Policy Number</div>
+        <div class="detail-value">{{ policy.policy_number }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Package Name</div>
+        <div class="detail-value">{{ policy.package_name }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Policy Start Date</div>
+        <div class="detail-value">{{ dateFormat policy.module.policy_start_date }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Policy Status</div>
+        <div class="detail-value">{{ toStartCase policy.status }}</div>
+    </div>
+
+    <div class="section-title">
+        COVER DETAILS
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Sum Assured</div>
+        <div class="detail-value">{{ zarString policy.sum_assured }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Monthly Premium</div>
+        <div class="detail-value">{{ zarString policy.monthly_premium }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Billing Frequency</div>
+        <div class="detail-value">Monthly</div>
+    </div>
+
+    <div class="section-title">
+        DINOSURE DETAILS
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Dinosaur Name</div>
+        <div class="detail-value">{{ policy.module.dinosaur_name }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Dinosaur Colour</div>
+        <div class="detail-value">{{ policy.module.dinosaur_colour }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Dinosaur Species</div>
+        <div class="detail-value">{{ policy.module.dinosaur_species }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Dinosaur Registration Number</div>
+        <div class="detail-value">{{ policy.module.dinosaur_reg_number }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Year of Birth</div>
+        <div class="detail-value">{{ policy.module.year_of_birth }}</div>
+    </div>
+
+    <div class="detail-row">
+        <div class="detail-label">Health Checks Up To Date</div>
+        <div class="detail-value">
+            {{ policy.module.health_checks_up_to_date }}
+        </div>
+    </div>
+
+    <div class="section-title">
+        CLAIMS DETAILS
+    </div>
+
+    <div class="claim-box">
+        <strong>Email:</strong> jskanyile@gmail.com<br />
+        <strong>Telephone:</strong> 011 321 7223
+    </div>
+
+    <div class="footer">
+        Dinosure is a demonstration insurance product. Please refer to your
+        policy terms and conditions for complete information regarding cover,
+        exclusions, waiting periods, claims requirements and policy benefits.
+    </div>
+
+</div>
+
+</body>
 </html>
