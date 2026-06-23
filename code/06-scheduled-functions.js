@@ -7,12 +7,13 @@
  * @return {ProductModuleAction[] | void} The actions to be queued by the platform.
  */
 const applyAnnualIncrease = ({ policy, policyholder }) => {
-  const startDate = moment(policy.module.policy_start_date, 'DD/MM/YYYY');
+  const startDate = moment(policy.module.policy_start_date, 'DD-MM-YYYY');
   const today = moment();
 
+  const isFirstJanuary = today.format('DD-MM') === '01-01';
   const isOlderThanOneYear = today.diff(startDate, 'years') >= 1;
 
-  if (!isOlderThanOneYear) {
+  if (!isFirstJanuary || !isOlderThanOneYear) {
     return [];
   }
 
@@ -23,7 +24,7 @@ const applyAnnualIncrease = ({ policy, policyholder }) => {
     year_of_birth: policy.module.year_of_birth,
     dinosaur_species: policy.module.dinosaur_species,
     health_checks_up_to_date: policy.module.health_checks_up_to_date,
-    policy_start_date: moment().format('DD/MM/YYYY')
+    policy_start_date: policy.module.policy_start_date,
   };
 
   const newPremium = calculatePremium(newData);
@@ -39,7 +40,7 @@ const applyAnnualIncrease = ({ policy, policyholder }) => {
           ...policy.module,
           cover_amount: newCoverAmount,
           calculated_premium: newPremium,
-          last_annual_increase_date: today.format('DD/MM/YYYY')
+          last_annual_increase_date: today.format('DD-MM-YYYY')
         }
       }
     }

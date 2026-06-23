@@ -23,7 +23,7 @@ const examplePolicy = {
     policy_number: 'DINO7935101',
     policyholder_id: '3652ed54-2fb4-4af8-a8ee-f29498957e6d',
     package_name: 'Dinosure Basic Cover',
-    sum_assured: 9999800,
+    sum_assured: 1000000,
     base_premium: 1620,
     monthly_premium: 1620,
     billing_amount: 1620,
@@ -39,7 +39,7 @@ const examplePolicy = {
     app_data: null,
     module: {
         type: 'dinosurecourse_silence_kanyile',
-        cover_amount: 9999800,
+        cover_amount: 1000000,
         dinosaur_name: 'Snoopy',
         year_of_birth: 2006,
         dinosaur_colour: 'Lilac',
