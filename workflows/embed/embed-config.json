@@ -272,8 +272,7 @@
     },
     "supportType": "email",
     "enableSessionPersistence": false,
-    "mixpanelProjectToken": "",
-    "mixPanelDataResidency": "us"
+    "mixpanelProjectToken": ""
   },
   "management": {
     "beneficiaries": {
