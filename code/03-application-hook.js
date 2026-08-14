@@ -17,7 +17,7 @@ const validateApplicationRequest = (data, policyholder, quote_package) => {
       .keys({
         // keys and validation
         //A1: Validate that the dinosaur's name has less than 100 characters
-        dinosaur_name: Joi.string().max(100).required(),
+        dinosaur_name: Joi.string().max(99).required(),
         //A2: Validate that the dinosaur's colour is one of the allowed options
         dinosaur_colour: Joi.string().valid("Lilac", "Sea green", "Granite grey", "Midnight blue").required(),
         //A3: Validate that the dinosaur's registration number is a number between 100 000 and 999 999

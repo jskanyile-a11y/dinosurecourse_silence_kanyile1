@@ -1,7 +1,7 @@
 describe('Policy Creation Unit Tests', () => {
     it('should create a policy with all required data from quote and application', async () => {
         // Arrange
-        const QuoteData = ValidQuoteData;
+        const QuoteData = ValidQuoteData();
 
         const quoteResults = await getQuote(QuoteData);
         const quotePackage = quoteResults[0];
@@ -9,7 +9,7 @@ describe('Policy Creation Unit Tests', () => {
         const policyholder = applicationData();
 
         const application = await getApplication(
-            validPayload,
+            validPayload(),
             // @ts-ignore
             policyholder,
             // @ts-ignore
@@ -21,7 +21,7 @@ describe('Policy Creation Unit Tests', () => {
         const policy = await getPolicy(application, undefined, undefined);
 
         // Assert - Root platform fields
-        expect(policy).to.have.property('package_name', 'Dinosure Basic Cover'); // exact package name
+        expect(policy).to.have.property('package_name', 'DinoSure'); // exact package name
         expect(policy).to.have.property('sum_assured', application.sum_assured);
         expect(policy).to.have.property('monthly_premium', application.monthly_premium);
         expect(policy).to.have.property('base_premium', application.base_premium);

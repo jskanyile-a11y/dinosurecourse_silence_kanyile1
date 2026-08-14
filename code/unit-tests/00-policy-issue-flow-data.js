@@ -46,20 +46,20 @@ const applicationData = () => ({
   updated_at: '2023-11-14T12:47:20.628Z',
 });
 
-const validPayload = {
+const validPayload = () => ({
   dinosaur_name: 'Rexy',
   dinosaur_colour: 'Midnight blue',
   dinosaur_reg_number: 123456
-  };
+});
 
-const ValidQuoteData = {
-  policy_start_date: "2026-06-07",
+const ValidQuoteData = () => ({
+  policy_start_date: moment().add(1, 'days').format('YYYY-MM-DD'),
   cover_amount: 90000*100,
   year_of_birth: new Date().getFullYear() - 20,
   dinosaur_species: "Tyrannosaurus_Rex",
   health_checks_up_to_date: false
-  };
+});
 
-  const ValidalterationData = {
-    cover_amount:50000*100
-  };
+const ValidalterationData = () => ({
+  cover_amount: 50000*100
+});

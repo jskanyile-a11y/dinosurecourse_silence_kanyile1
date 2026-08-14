@@ -62,13 +62,11 @@ const getAlteration = ({ alteration_hook_key, data, policy, policyholder }) => {
       const premium = calculatePremium(new_data)
       alterationPackage = new AlterationPackage({
         input_data: data,
-        sum_assured: policy.sum_assured,
-        monthly_premium: policy.monthly_premium,
+        sum_assured: data.cover_amount,
+        monthly_premium: premium,
         change_description: 'Cover amount updated from R' + (policy.sum_assured/100).toLocaleString() + ' to R' + (data.cover_amount/100).toLocaleString(),
         module: {
-          ...policy.module,
-          cover_amount: data.cover_amount,
-          calculated_premium: premium,
+          ...policy.module
         },
       });
       return alterationPackage;
@@ -100,9 +98,9 @@ const applyAlteration = ({
     case "update_cover_amount":
       alteredPolicy = new AlteredPolicy({
         package_name: policy.package_name,
-        sum_assured: alteration_package.module.cover_amount,
-        base_premium:alteration_package.module.calculated_premium,
-        monthly_premium: alteration_package.module.calculated_premium,
+        sum_assured: alteration_package.sum_assured,
+        base_premium:alteration_package.monthly_premium,
+        monthly_premium: alteration_package.monthly_premium,
         module: alteration_package.module,
         end_date: policy.end_date,
         start_date: policy.start_date,

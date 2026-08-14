@@ -1,25 +1,25 @@
 describe('Application Unit Tests', () => {
-    describe('validateApplicationRequest',  () => {
-        it('should pass with valid data', () => {
-            const QuoteData = ValidQuoteData;
-            const quoteResults = getQuote(QuoteData);
-            const quotePackage = quoteResults[0];
 
-            expect(validateApplicationRequest(validPayload,undefined,quotePackage).error).to.equal(null);
-        });
+    it('should pass with valid data', async function () {
+        const QuoteData = ValidQuoteData();
+        const quoteResults = await getQuote(QuoteData);
+        const quotePackage = quoteResults[0];
+        expect(validateApplicationRequest(validPayload(),undefined,quotePackage).error).to.equal(null);
+    });
 
-        it('should fail with invalid data', () => {
-            const QuoteData = ValidQuoteData;
-            const quoteResults = getQuote(QuoteData);
-            const quotePackage = quoteResults[0];
-            validPayload.dinosaur_colour = "Pink"; // Invalid colour
+    it('should fail with invalid data', async function () {
+        const QuoteData = ValidQuoteData();
+        const quoteResults = await getQuote(QuoteData);
+        const quotePackage = quoteResults[0];
+        const Payload = validPayload();
+        Payload.dinosaur_colour = "Pink"; // Invalid colour
 
-            expect(validateApplicationRequest(validPayload,undefined,quotePackage).error).to.not.equal(null);
-        });
+        expect(validateApplicationRequest(Payload,undefined,quotePackage).error).to.not.equal(null);
     });
     
+    
     it('should have all data from quote and application step', async function () {
-        const QuoteData = ValidQuoteData;
+        const QuoteData = ValidQuoteData();
 
         const quoteResults = await getQuote(QuoteData);
         const quotePackage = quoteResults[0];
@@ -27,7 +27,7 @@ describe('Application Unit Tests', () => {
         const policyholder = applicationData();
 
         const application = await getApplication(
-            validPayload,
+            validPayload(),
             // @ts-ignore
             policyholder,
             // @ts-ignore
@@ -47,7 +47,7 @@ describe('Application Unit Tests', () => {
 
         /* ---------------- INPUT DATA (FROM APPLICATION STEP) ---------------- */
 
-        expect(application.input_data).to.deep.include(validPayload);
+        expect(application.input_data).to.deep.include(validPayload());
 
         /* ---------------- MODULE DATA (MERGED QUOTE + PAYLOAD) ---------------- */
 
@@ -60,10 +60,10 @@ describe('Application Unit Tests', () => {
         });
 
         // Check payload fields merged into module
-        Object.keys(validPayload || {}).forEach((key) => {
+        Object.keys(validPayload() || {}).forEach((key) => {
             expect(application.module).to.have.property(key);
             expect(application.module[key]).to.deep.equal(
-                validPayload[key]
+                validPayload()[key]
             );
         });
     });

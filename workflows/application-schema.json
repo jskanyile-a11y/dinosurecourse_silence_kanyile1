@@ -45,13 +45,25 @@
   },
   {
     "key": "dinosaur_reg_number",
-    "type": "text",
+    "type": "number",
     "label": "National Dinosaur Registry Number(NDRN) *",
     "outputPath": "dinosaur_reg_number",
     "validators": [
       {
         "validation": {
           "type": "required"
+        }
+      },
+      {
+        "validation": {
+          "type": "greaterThanEqualsToNumber",
+          "min": 100000
+        }
+      },
+      {
+        "validation": {
+          "type": "lessThanEqualsToNumber",
+          "max": 999999
         }
       }
     ]

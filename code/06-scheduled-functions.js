@@ -7,24 +7,34 @@
  * @return {ProductModuleAction[] | void} The actions to be queued by the platform.
  */
 const applyAnnualIncrease = ({ policy, policyholder }) => {
-  const startDate = moment(policy.module.policy_start_date, 'DD-MM-YYYY');
+  // policy_start_date is stored as an ISO date
+  const startDate = moment(policy.module.policy_start_date);
   const today = moment();
 
-  const isFirstJanuary = today.format('DD-MM') === '01-01';
-  const isOlderThanOneYear = today.diff(startDate, 'years') >= 1;
+  const currentYear = today.year();
 
-  if (!isFirstJanuary || !isOlderThanOneYear) {
+  const isOlderThanOneYear =
+    today.diff(startDate, 'years') >= 1;
+
+  // Check whether this year's annual increase has already been applied
+  const hasAlreadyIncreasedThisYear =
+    policy.module.last_annual_increase_year === currentYear;
+
+  if (!isOlderThanOneYear || hasAlreadyIncreasedThisYear) {
     return [];
   }
 
-  const newCoverAmount = policy.sum_assured + 10000 * 100;
+  const newCoverAmount =
+    policy.sum_assured + 10000 * 100;
 
   const newData = {
     cover_amount: newCoverAmount,
     year_of_birth: policy.module.year_of_birth,
     dinosaur_species: policy.module.dinosaur_species,
-    health_checks_up_to_date: policy.module.health_checks_up_to_date,
-    policy_start_date: policy.module.policy_start_date,
+    health_checks_up_to_date:
+      policy.module.health_checks_up_to_date,
+    policy_start_date:
+      policy.module.policy_start_date,
   };
 
   const newPremium = calculatePremium(newData);
@@ -36,11 +46,12 @@ const applyAnnualIncrease = ({ policy, policyholder }) => {
         sum_assured: newCoverAmount,
         base_premium: newPremium,
         monthly_premium: newPremium,
+
         module: {
           ...policy.module,
-          cover_amount: newCoverAmount,
           calculated_premium: newPremium,
-          last_annual_increase_date: today.format('DD-MM-YYYY')
+          last_annual_increase_year: currentYear,
+          last_annual_increase_date: today.format('YYYY-MM-DD')
         }
       }
     }

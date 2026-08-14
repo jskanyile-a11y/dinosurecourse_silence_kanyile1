@@ -52,7 +52,8 @@
         },
         "consecutiveMissedPayments": null,
         "missedPaymentsOverPolicyTerm": null,
-        "missedPaymentsWithinPeriod": null
+        "missedPaymentsWithinPeriod": null,
+        "missedBillingPeriods": null
       },
       "lapseExclusionRules": {
         "lapsePolicyWithProcessingPayment": false
@@ -131,7 +132,9 @@
       ],
       "enableClaimAssignments": false,
       "enableLegacyClaimsSchema": true,
-      "validateClaimOnCreate": false
+      "validateClaimOnCreate": false,
+      "runBeforeClaimDecisionHook": false,
+      "runBeforeClaimDecisionAcknowledgedHook": false
     },
     "billing": {
       "allowStartDateChange": false,
@@ -211,7 +214,8 @@
       "suffix": "",
       "characterSet": "1234567890"
     },
-    "overrideApplicationCancellationReasons": false
+    "overrideApplicationCancellationReasons": false,
+    "runBeforePolicyCancelledHook": false
   },
   "alterationHooks": [
     {

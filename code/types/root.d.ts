@@ -645,6 +645,89 @@ interface ArchiveAlterationPackageAction {
   alteration_package_id: string;
 }
 
+/**
+ * Schedule a product module function to run at a future datetime. Returned
+ * from any lifecycle hook (the same way you return `update_policy` etc.).
+ *
+ * **Cadence guidance — read this before scheduling at scale:**
+ *
+ * When scheduling instructions for a large policy population (>10k policies),
+ * prefer spreading `execution_datetime` across multiple 30-minute slots rather
+ * than concentrating on a single one. The platform processes one slot's batch
+ * per job run (the cron fires every 30 minutes); many thousands of instructions
+ * in the same slot will spill into subsequent runs and may delay other
+ * instructions.
+ *
+ * Concurrency model: instructions for the **same policy** execute serially
+ * (SQS FIFO with message-group = `policy_id`). Instructions for **different
+ * policies** execute in parallel up to the platform's lifecycle-hook
+ * concurrency limit (default 50). Plan execution order accordingly when adding
+ * multiple instructions for one policy.
+ */
+interface AddInstructionAction {
+  name: 'add_instruction';
+  /** The product module function to invoke at `execution_datetime`. */
+  function_name: string;
+  /**
+   * Free-form payload that will be passed to the invoked function as
+   * `instruction_data`. The same payload is stored on the instruction row.
+   */
+  module: Record<string, any>;
+  /**
+   * ISO 8601 datetime when the instruction should execute. Must be at least
+   * 15 minutes in the future and on a 30-minute boundary (minutes 00 or 30,
+   * with 00.000 seconds/milliseconds).
+   */
+  execution_datetime: string;
+  /** Optional human-readable description. */
+  description?: string;
+  /**
+   * When `true`, hides the instruction from standard listings.
+   * Defaults to `false`. Requires the `instructions:read_hidden` permission to view.
+   */
+  hidden?: boolean;
+  /**
+   * When `true`, allows the instruction to be triggered manually via the
+   * `/trigger` endpoint before `execution_datetime`. Defaults to `false`
+   * when created via the `add_instruction` product module action.
+   */
+  manually_executable?: boolean;
+  /**
+   * Optional UUID of a claim to associate the instruction with. Inside a
+   * claim lifecycle hook, omitting this falls back to the current claim's ID.
+   */
+  claim_id?: string;
+}
+
+interface CancelInstructionAction {
+  name: 'cancel_instruction';
+  /** The UUID of the pending instruction to cancel. */
+  instruction_id: string;
+}
+
+/**
+ * Bulk-cancel pending instructions by criteria. The policy is taken from the
+ * lifecycle-hook context (you do not supply a policy id). Use this to clear a
+ * schedule without knowing each `instruction_id` — e.g. on policy lapse or when
+ * a benefit is removed.
+ */
+interface BulkCancelInstructionsAction {
+  name: 'bulk_cancel_instructions';
+  /**
+   * Only cancel pending instructions for this function. When omitted, ALL
+   * pending instructions for the policy are cancelled (further scoped by
+   * `claim_id` if provided).
+   */
+  function_name?: string;
+  /**
+   * Only cancel pending instructions associated with this claim. Inside a claim
+   * lifecycle hook, omitting this falls back to the current claim's ID. In a
+   * policy lifecycle hook, omitting this matches instructions for the policy
+   * regardless of claim.
+   */
+  claim_id?: string;
+}
+
 declare global {
   /**
    * The quote package, or array of quote packages, returned by the `getQuote` function is saved to the platform,
@@ -730,6 +813,8 @@ declare global {
   interface PlatformApplication extends ApplicationWithoutConstructor {
     /** The unique identifier of the application. */
     application_id: string;
+    /** The human-readable application number. `null` for applications created before application numbers were introduced. */
+    application_number?: string | null;
     /** The unique identifier of the policyholder linked to the application. */
     policyholder_id: string;
     /** The unique identifier of the quote package linked to the application. */
@@ -913,6 +998,164 @@ declare global {
   }
 
   /**
+   * An instruction represents a product module function scheduled to run at a
+   * specific future datetime. Instructions are dispatched by a cron job that
+   * runs every 30 minutes, picking up all pending rows whose
+   * `execution_datetime` has passed.
+   *
+   * See the [instructions guide](https://docs.rootplatform.com/docs/instructions)
+   * for the full lifecycle (pending → queued → executed → successful/failed).
+   */
+  interface PlatformInstruction {
+    /** The unique identifier of the instruction. */
+    instruction_id: string;
+    organization_id: string;
+    /**
+     * The module this instruction will execute against. `module_type`
+     * discriminates the domain (product module or collection module).
+     */
+    module_id: string;
+    module_type: 'product_module' | 'collection_module';
+    /**
+     * The policy this instruction is associated with. Product-module
+     * functions only ever receive product-module instructions, which always
+     * carry a policy (collection-module instructions never invoke
+     * product-module code), so this is always set here.
+     */
+    policy_id: string;
+    /**
+     * The claim this instruction is associated with, if any. When set, the
+     * claim is also passed as the `claim` argument to the executed function.
+     */
+    claim_id: string | null;
+    /** ISO 8601 datetime when the instruction is/was scheduled to execute. */
+    execution_datetime: string;
+    /**
+     * Lifecycle status.
+     *   * `pending` — created but not yet picked up by the scheduler
+     *   * `queued` — the scheduler has dispatched it to the execution queue
+     *   * `executed` — the function has been invoked (this is the status
+     *     visible to the function while it runs)
+     *   * `successful` — the function executed without error
+     *   * `failed` — the function threw, or a platform sweep marked it failed
+     *   * `cancelled` — manually cancelled before execution
+     */
+    status: 'pending' | 'queued' | 'executed' | 'successful' | 'failed' | 'cancelled';
+    /**
+     * The free-form payload supplied at creation. Identical to `instruction_data`
+     * passed as a separate argument to the executed function.
+     */
+    module: Record<string, any>;
+    /** The product module function invoked by this instruction. */
+    function_name: string;
+    /** Optional human-readable description supplied at creation. */
+    description: string | null;
+    environment: 'sandbox' | 'production';
+    /** When `true`, hidden from standard listings (requires `instructions:read_hidden`). */
+    hidden: boolean;
+    /** When `true`, can be manually triggered via the `/trigger` endpoint. */
+    manually_executable: boolean;
+    /**
+     * Populated when `status` is `failed` and the failure was caused by a
+     * platform-detected condition (a sweep or a missing function). Null for
+     * other function-level errors, which surface in the product module run log
+     * instead.
+     *   * `stale` — `execution_datetime` was >24h past when the cron ran
+     *   * `stuck_in_queued` — sat in `queued` >30min, likely SQS loss or worker crash
+     *   * `stuck_in_executed` — sat in `executed` >30min, i.e. the worker began
+     *     execution but died before recording a terminal status. The sweeper
+     *     marked it failed; re-execution requires creating a fresh instruction.
+     *   * `function_not_found` — the named `function_name` is not defined on
+     *     the product module's published code. The platform writes a user-
+     *     facing log entry to the run so authors see it in the workbench logs.
+     *
+     * Note: transient infrastructure / invocation failures (Lambda SDK error,
+     * execution service 5xx, network timeout) are NOT recorded as a terminal
+     * `failure_reason`. They are retried via the SQS redelivery / dead-letter
+     * path; if redeliveries are exhausted the stuck-queued sweep marks the row
+     * `failed` with `stuck_in_queued`.
+     */
+    failure_reason: 'stale' | 'stuck_in_queued' | 'stuck_in_executed' | 'function_not_found' | null;
+    /**
+     * UUID of the `product_module_code_runs` row that recorded this
+     * instruction's execution. Populated for executed/successful/failed rows;
+     * null for pending/queued/cancelled rows. Use it to deep-link to the full
+     * execution log at
+     * `/product-modules/{product_module_id}/runs/{product_module_code_run_id}/log-items`
+     * — useful especially when `failure_reason` is null (function-level
+     * error) for inspecting the underlying exception or log output.
+     */
+    product_module_code_run_id: string | null;
+    created_at: string;
+    created_by: JSONRequestee;
+    updated_at: string;
+    updated_by: JSONRequestee | null;
+    executed_at: string | null;
+    executed_by: JSONRequestee | null;
+    cancelled_at: string | null;
+    cancelled_by: JSONRequestee | null;
+    /** When the instruction transitioned to `queued`. Null if it never queued. */
+    queued_at: string | null;
+    /** When the instruction transitioned to `successful`. Null otherwise. */
+    successful_at: string | null;
+    /** When the instruction transitioned to `failed`. Null otherwise. */
+    failed_at: string | null;
+  }
+
+  /**
+   * **Instruction functions** are product module functions invoked at their
+   * scheduled `execution_datetime` by the platform's scheduling job (runs every
+   * 30 minutes). The function
+   * name is whatever was supplied as `function_name` when the instruction was
+   * created (via either `POST /instructions` or the
+   * `add_instruction` product module action).
+   *
+   * Expected signature:
+   *
+   * ```ts
+   * async function yourInstructionFunction(args: InstructionFunctionArgs):
+   *   Promise<ProductModuleAction[] | undefined>;
+   * ```
+   *
+   * The return value follows the standard product-module-action pattern: an
+   * array of `ProductModuleAction` objects for the platform to execute, or
+   * `undefined` / no return for a no-op.
+   *
+   * @example
+   * ```ts
+   * async function reset_benefit_home_contents_theft({ policy, instruction_data, instruction }: InstructionFunctionArgs) {
+   *   const benefitKey = instruction_data.benefit_key;
+   *   return [{
+   *     name: 'update_policy_module_data',
+   *     data: { [benefitKey]: { remaining_claims: 1, remaining_cover_amount: 50000 } },
+   *   }];
+   * }
+   * ```
+   *
+   * See the [instructions guide](https://docs.rootplatform.com/docs/instructions)
+   * for the full lifecycle.
+   */
+  interface InstructionFunctionArgs {
+    /** The full policy that owns this instruction. */
+    policy: PlatformPolicy;
+    /** The full policyholder linked to the policy. */
+    policyholder: PlatformPolicyholder;
+    /**
+     * The full claim — present only when the instruction was created with a
+     * `claim_id`. Policy-only instructions do not receive this argument.
+     */
+    claim?: PlatformClaim;
+    /**
+     * The free-form payload supplied as `module` at instruction creation.
+     * Equivalent to `instruction.module` — provided as a separate argument
+     * for convenience (matches the legacy in-PM-code naming).
+     */
+    instruction_data: Record<string, any>;
+    /** The full instruction row, including audit fields and current status. */
+    instruction: PlatformInstruction;
+  }
+
+  /**
    * Defining the reactivation options allows you to configure how the [reactivate policy](https://docs.rootplatform.com/reference/reactivate-1) endpoint will work for your product. These reactivation options will be displayed on the Root management dashboard.
    *
    * See the [reactivation hook](https://docs.rootplatform.com/docs/reactivation-hook) guide for more details.
@@ -1090,7 +1333,10 @@ declare global {
     | MarkPolicyNotTakenUpAction
     | TriggerCustomNotificationEventAction
     | CancelPolicyAction
-    | ArchiveAlterationPackageAction;
+    | ArchiveAlterationPackageAction
+    | AddInstructionAction
+    | CancelInstructionAction
+    | BulkCancelInstructionsAction;
 
   interface PlatformPayment {
     /** The unique identifier of the payment. */
@@ -1513,6 +1759,47 @@ declare global {
     }): Promise<RootSDKOrganizationUser[]>;
   }
 
+  type RootSDKTaskType = 'ad_hoc' | 'scheduled' | 'automated';
+  type RootSDKTaskReferenceType = 'policy' | 'claim' | 'complaint' | 'application' | 'quote';
+
+  interface RootSDKCreateTaskParams {
+    type: RootSDKTaskType;
+    name: string;
+    description?: string;
+    priority: string;
+    status?: string;
+    assignedToUserId?: string;
+    assignedToGroupId?: string;
+    referenceType?: RootSDKTaskReferenceType;
+    referenceId?: string;
+    dueDate?: string;
+    slaHours?: number;
+    triggerKey?: string;
+    dedupeKey?: string;
+  }
+
+  interface RootSDKTask {
+    task_id: string;
+    task_number: string;
+    type: RootSDKTaskType;
+    name: string;
+    status: string;
+    priority: string;
+    reference_type?: RootSDKTaskReferenceType;
+    reference_id?: string;
+    created_at: string;
+    updated_at: string;
+  }
+
+  interface RootSDKTasksNamespace {
+    /**
+     * Creates a task from product-module code.
+     * @param data - The task details.
+     * @returns The created task.
+     */
+    createTask(data: RootSDKCreateTaskParams): Promise<RootSDKTask>;
+  }
+
   /**
    * The Root SDK client provides methods to interact with the Root platform API
    * from within product module code.
@@ -1530,6 +1817,8 @@ declare global {
     secretKeys: RootSDKSecretKeysNamespace;
     /** Methods for retrieving organization users. */
     organizations: RootSDKOrganizationsNamespace;
+    /** Methods for creating tasks. */
+    tasks: RootSDKTasksNamespace;
   }
 
   /**

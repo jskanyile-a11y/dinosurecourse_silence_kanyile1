@@ -8,7 +8,8 @@
     "Stegosaurus": 1.19,
     "Velociraptor": 0.76,
     "Brachiosaurus": 1.32,
-    "Iguanodon": 1.07
+    "Iguanodon": 1.07,
+    "Diplodocus": 1.15     // Made up factor for Diplodocus, as it was not provided in the specifications.
   },
   HEALTH_CHECK_PENALTY: 25000
 };

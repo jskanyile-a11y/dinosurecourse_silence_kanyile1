@@ -3,14 +3,6 @@
 // This file automatically get's commented out by the CLI tool when being pushed to Root.
 // This ensures that it does not interfere with production execution.
 
-const validAlterationData = {
-  // valid data for alteration
-};
-
-const invalidAlterationData = {
-  // invalid data for alteration
-};
-
 const examplePolicy = {
     policy_id: '6bb58321-6ff0-4219-ac4c-d962ee4bd03a',
     scheme_type: 'individual',

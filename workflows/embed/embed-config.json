@@ -255,7 +255,8 @@
       "subTitle": "22px",
       "subscript": "8px"
     },
-    "disableSteppedComponents": false
+    "disableSteppedComponents": false,
+    "showScrollbar": false
   },
   "settings": {
     "issuingFlowStartingStep": "default",
@@ -272,7 +273,8 @@
     },
     "supportType": "email",
     "enableSessionPersistence": false,
-    "mixpanelProjectToken": ""
+    "mixpanelProjectToken": "",
+    "mixPanelDataResidency": "us"
   },
   "management": {
     "beneficiaries": {

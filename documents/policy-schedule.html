@@ -186,7 +186,7 @@ body {
 
     <div class="detail-row">
         <div class="detail-label">Dinosaur Species</div>
-        <div class="detail-value">{{ policy.module.dinosaur_species }}</div>
+        <div class="detail-value">{{ toStartCase policy.module.dinosaur_species }}</div>
     </div>
 
     <div class="detail-row">
@@ -202,7 +202,11 @@ body {
     <div class="detail-row">
         <div class="detail-label">Health Checks Up To Date</div>
         <div class="detail-value">
-            {{ policy.module.health_checks_up_to_date }}
+            {{#if policy.module.health_checks_up_to_date "==" true}}
+            Yes
+            {{else}}
+            No
+            {{/if}}
         </div>
     </div>
 

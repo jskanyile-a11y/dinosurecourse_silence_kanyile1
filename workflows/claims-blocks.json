@@ -212,6 +212,6 @@
         "policyholder_id": "{{claim.policy.policyholder.id}}"
       }
     },
-    "disabled_if": "{{ifCondition (if claim.approval_status '!=' 'approved') '||' (if claim.approval_status '!=' 'goodwill')}}"
+    "disabled_if": "{{ifCondition (if claim.approval_status '!=' 'approved') '&&' (if claim.approval_status '!=' 'goodwill')}}"
   }
 ]

@@ -11,20 +11,9 @@ function calculatePremium(input) {
     policy_start_date
   } = input;
 
-  const policy_start = new Date(policy_start_date);
-  const age = policy_start.getFullYear() - year_of_birth;
-
-  const corePremium =
-    cover_amount *
-    (RATINGS.BASE_RATE * age * RATINGS.AGE_RATE);
-
+  const age = moment(policy_start_date).diff(moment(`${year_of_birth}-01-01`), 'years');
   const factor = RATINGS.SPECIES_FACTOR[dinosaur_species] ?? 1;
-
-  let premium = corePremium * factor;
-
-  if (!health_checks_up_to_date) {
-    premium += RATINGS.HEALTH_CHECK_PENALTY;
-  }
-
-  return Math.round(premium);
+  const corePremium = cover_amount * age * RATINGS.AGE_RATE*factor + (health_checks_up_to_date ? 0 : RATINGS.HEALTH_CHECK_PENALTY);
+  
+  return Math.round(corePremium);
 }

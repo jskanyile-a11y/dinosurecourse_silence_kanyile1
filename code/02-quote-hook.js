@@ -64,7 +64,7 @@ const getQuote = async (data) => {
 
   const quotePackage = new QuotePackage({
     // Standard fields
-    package_name: "Dinosure Basic Cover",
+    package_name: "DinoSure",
 
     sum_assured: data.cover_amount,   // cents
 
